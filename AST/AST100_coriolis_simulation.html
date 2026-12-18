@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coriolis Effect | Rotating Platform Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#0b111b;--panel:#131d2a;--line:#2a3b4f;--text:#edf5ff;--muted:#a4b6ca;--blue:#67c7ff;--gold:#ffc86b;--mint:#67e3b5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text)}main{max-width:1260px;margin:auto;padding:26px clamp(14px,3vw,38px) 35px}h1,h2,p{margin:0}h1{font-size:clamp(25px,3.8vw,38px);font-weight:650;letter-spacing:-.035em}h2{font-size:20px;font-weight:620}header p,.muted{color:var(--muted)}header p{max-width:920px;margin-top:5px}.controls{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:17px 20px;margin-top:20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.range-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:14px;font-weight:600}.value{font-size:18px;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}input[type=range]{width:100%;height:24px;accent-color:var(--blue);margin:4px 0 0;cursor:pointer}.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.direction{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:9px}.direction button{flex:1;border:0;background:transparent;color:var(--muted);padding:8px;font-size:13px;border-radius:0}.direction button[aria-pressed=true]{background:#25405a;color:white}.views{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.view{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}.view-title{padding:16px 18px 0}.view-title p{color:var(--muted);font-size:14px;margin-top:2px}canvas{width:min(100%,520px);height:auto;display:block;margin:auto;aspect-ratio:560/496}.legend{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:9px 10px 14px}.swatch{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;background:var(--blue)}.gold{background:var(--gold)}.mint{background:var(--mint)}.trail{height:3px;width:20px;border-radius:3px;vertical-align:middle}.transport{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px 20px;display:grid;gap:13px}.transport-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}button{font:inherit;font-weight:600;background:#25364b;color:var(--text);border:1px solid #3b5069;border-radius:9px;padding:9px 16px;cursor:pointer}button:hover{filter:brightness(1.18)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:3px}button.primary{background:var(--blue);border-color:var(--blue);color:#0c2235}button:disabled{opacity:.4;cursor:not-allowed}.status{margin-left:auto;color:var(--mint);font-size:13px;font-weight:600}.timeline{display:flex;align-items:center;gap:14px}.timeline input{flex:1;min-width:80px}.timetext{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:14px;color:var(--muted)}.playrate{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}.playrate select{font:inherit;background:#1b2a3b;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px}.readouts{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.readout{padding:12px 17px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.readout span{display:block;font-size:13px;color:var(--muted)}.readout strong{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums}.note{font-size:14px;color:var(--muted);margin-top:15px;max-width:1080px}details{margin-top:14px;color:var(--muted);font-size:14px}summary{cursor:pointer;color:var(--text)}@media(max-width:760px){.controls{grid-template-columns:1fr;gap:12px}.views{grid-template-columns:1fr}.readouts{gap:7px}.readout{padding:10px}.readout strong{font-size:19px}.status{margin-left:0}.transport{padding:12px}.view-title{padding:12px 14px 0}}
+</style>
+</head>
+<body><main>
+<header><h1>The Coriolis Effect</h1><p>Launch a ball toward a target on a rotating platform. Compare what a nonrotating observer sees with what an observer rotating with the platform sees.</p></header>
+<section class="controls" aria-label="Experiment settings">
+<div><div class="range-head"><label for="omega">Platform rotation rate</label><output id="omegaVal" class="value">4.0 rpm</output></div><input id="omega" type="range" min="0" max="10" step=".5" value="4"><div class="ends"><span>0 rpm</span><span>10 rpm</span></div></div>
+<div><div class="range-head"><label for="speed">Ball launch speed</label><output id="speedVal" class="value">5.0 m/s</output></div><input id="speed" type="range" min="2" max="20" step=".5" value="5"><div class="ends"><span>2 m/s</span><span>20 m/s</span></div></div>
+<div><div class="range-head">Rotation direction</div><div class="direction" role="group" aria-label="Rotation direction"><button id="ccw" aria-pressed="true">↺ Counterclockwise</button><button id="cw" aria-pressed="false">↻ Clockwise</button></div></div>
+</section>
+<section class="views">
+<article class="view"><div class="view-title"><h2>Nonrotating observer</h2><p>The observer stays fixed as the platform turns.</p></div><canvas id="inertial" width="560" height="496" role="img" aria-label="Top-down view in the nonrotating reference frame"></canvas></article>
+<article class="view"><div class="view-title"><h2>Rotating observer</h2><p>The observer turns with the platform.</p></div><canvas id="rotating" width="560" height="496" role="img" aria-label="Top-down view in the rotating reference frame"></canvas></article>
+</section>
+<div class="legend"><span><i class="swatch"></i>Ball</span><span><i class="swatch trail"></i>Ball's path</span><span><i class="swatch gold"></i>Target attached to platform</span><span><i class="swatch mint"></i>Rotation direction</span></div>
+<section class="transport" aria-label="Playback">
+<div class="transport-top"><button id="play" class="primary">▶ Launch</button><button id="reset">↺ Reset</button><button id="step">Step +0.1 s</button><label class="playrate">Playback <select id="rate"><option value=".25">0.25×</option><option value=".5" selected>0.5×</option><option value="1">1×</option><option value="2">2×</option></select></label><span class="status" id="status" aria-live="polite">Ready to launch</span></div>
+<div class="timeline"><label for="time" class="muted">Time</label><input type="range" id="time" min="0" max="1000" step="1" value="0"><span class="timetext" id="timeText">0.00 / 2.00 s</span></div>
+</section>
+<section class="readouts" aria-label="Measurements">
+<div class="readout"><span>Platform radius</span><strong>10.0 m</strong></div>
+<div class="readout"><span>Platform rotation since launch</span><strong id="turn">0.0°</strong></div>
+<div class="readout"><span>Angular separation from target</span><strong id="miss">—</strong></div>
+</section>
+<p class="note">Model: The ball starts at the rotation axis and moves freely in the plane after launch, without friction or other horizontal forces. The target is attached to the platform. Changing a setting resets the experiment. Both views show the same motion at the same instant.</p>
+<details><summary>About the model</summary><p>The nonrotating coordinates are x = vt, y = 0. In the rotating frame, x′ = vt cos(ωt) and y′ = −vt sin(ωt), with positive ω for counterclockwise rotation. The ball reaches the rim at t = R/v. Angular separation is the smaller angle between the ball’s radial direction and the target, not the magnitude of the Coriolis acceleration. The rotating-frame trajectory includes both Coriolis and centrifugal effects.</p></details>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), R=10, TAU=2*Math.PI;
+let direction=1,t=0,running=false,last=null,frame=null;
+const omega=()=>direction*Number($('omega').value)*TAU/60, speed=()=>Number($('speed').value), duration=()=>R/speed();
+function point(r,a){return {x:r*Math.cos(a),y:r*Math.sin(a)}}
+function separation(a){return Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))}
+function draw(canvas,rotating){
+ const ctx=canvas.getContext('2d'), W=560,H=496,cx=280,cy=251,rad=198;
+ ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(cx,cy);
+ const scale=rad/R,theta=omega()*t,platform=rotating?0:theta;
+ const xy=(p)=>[p.x*scale,-p.y*scale];
+ function line(p,q,color,width=1,dash=[]){ctx.beginPath();ctx.setLineDash(dash);ctx.moveTo(...xy(p));ctx.lineTo(...xy(q));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();ctx.setLineDash([])}
+ function circle(x,y,r,fill,stroke,width=1){ctx.beginPath();ctx.arc(x,y,r,0,TAU);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}}
+ circle(0,0,rad,'#101a26','#52677e',2);
+ for(let i=1;i<=4;i++)circle(0,0,rad*i/5,null,'#26394d');
+ // Platform spokes and rim ticks are attached to the turntable.
+ for(let i=0;i<12;i++){
+  const a=platform+i*TAU/12;
+  line(point(0,a),point(R,a),'#31465b',1.5);
+  line(point(R-.45,a),point(R,a),'#6d8299',2);
+ }
+ // Distinct launch ray, which is fixed in each observer's coordinate system at t=0.
+ line({x:0,y:0},{x:R,y:0},'#8195ac',1.5,[6,6]);
+ // Indicate rotation with a curved arrow outside the rim.
+ if(Math.abs(omega())>1e-10){
+  const start=rotating?Math.PI/2:platform+Math.PI/2, end=start+direction*.79, rr=rad+21;
+  ctx.beginPath();ctx.arc(0,0,rr,-start,-end,direction>0);ctx.strokeStyle='#67e3b5';ctx.lineWidth=2.8;ctx.stroke();
+  const ex=rr*Math.cos(end),ey=-rr*Math.sin(end),dx=-direction*Math.sin(end),dy=-direction*Math.cos(end);
+  ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(ex-10*dx+5*dy,ey-10*dy-5*dx);ctx.lineTo(ex-10*dx-5*dy,ey-10*dy+5*dx);ctx.closePath();ctx.fillStyle='#67e3b5';ctx.fill();
+ }
+ // Trail is sampled at each historical time in the selected coordinate frame.
+ if(t>0){ctx.beginPath();for(let i=0;i<=180;i++){const u=t*i/180,p=point(speed()*u,rotating?-omega()*u:0);const [x,y]=xy(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.strokeStyle='#67c7ff';ctx.lineWidth=3.8;ctx.lineCap='round';ctx.stroke()}
+ const target=point(R,platform),[tx,ty]=xy(target);
+ circle(tx,ty,10,'#ffc86b','#fff0cb',2);circle(tx,ty,3,'#453215');
+ const ball=point(Math.min(R,speed()*t),rotating?-theta:0),[bx,by]=xy(ball);
+ ctx.shadowColor='#67c7ff';ctx.shadowBlur=11;circle(bx,by,7.4,'#67c7ff','#e2f6ff',2);ctx.shadowBlur=0;
+ if(t>0)circle(0,0,3,'#8195ac');
+ // Show angular gap at the edge only after the ball reaches it.
+ if(t>=duration()-1e-8 && separation(theta)>.001){
+  const a=rotating?-theta:0,b=platform;
+  const d=Math.atan2(Math.sin(b-a),Math.cos(b-a));
+  ctx.beginPath();ctx.arc(0,0,rad-15,-a,-(a+d),d>0);ctx.strokeStyle='#ffc86b';ctx.setLineDash([5,5]);ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);
+ }
+ ctx.restore();
+ ctx.fillStyle='#a4b6ca';ctx.font='13px system-ui';ctx.textAlign='center';ctx.fillText('Top view • 10 m radius',W/2,H-12);
+}
+function update(){
+ t=Math.max(0,Math.min(t,duration()));
+ $('omegaVal').textContent=Number($('omega').value).toFixed(1)+' rpm';
+ $('speedVal').textContent=speed().toFixed(1)+' m/s';
+ $('time').value=Math.round(t/duration()*1000);
+ $('timeText').textContent=t.toFixed(2)+' / '+duration().toFixed(2)+' s';
+ $('turn').textContent=(Math.abs(omega()*t)*180/Math.PI).toFixed(1)+'°';
+ $('miss').textContent=t<1e-8?'—':(separation(omega()*t)*180/Math.PI).toFixed(1)+'°';
+ const done=t>=duration()-1e-8;
+ $('play').textContent=running?'Ⅱ Pause':done?'▶ Relaunch':t>0?'▶ Resume':'▶ Launch';
+ $('status').textContent=running?'Ball in motion':done?'Ball reached the rim':t>0?'Paused':'Ready to launch';
+ $('step').disabled=running||done;
+ draw($('inertial'),false);draw($('rotating'),true);
+}
+function stop(){running=false;last=null;if(frame!==null)cancelAnimationFrame(frame);frame=null}
+function reset(){stop();t=0;update()}
+function tick(now){if(!running)return;if(last!==null)t+=Math.min(.1,(now-last)/1000)*Number($('rate').value);last=now;if(t>=duration()){t=duration();stop()}update();if(running)frame=requestAnimationFrame(tick)}
+$('play').onclick=()=>{if(running){stop();update();return}if(t>=duration()-1e-8)t=0;running=true;last=null;update();frame=requestAnimationFrame(tick)};
+$('reset').onclick=reset;
+$('step').onclick=()=>{stop();t=Math.min(duration(),t+.1);update()};
+$('time').oninput=()=>{stop();t=duration()*Number($('time').value)/1000;update()};
+$('omega').oninput=reset;$('speed').oninput=reset;
+function setDirection(d){direction=d;$('ccw').setAttribute('aria-pressed',d===1);$('cw').setAttribute('aria-pressed',d===-1);reset()}
+$('ccw').onclick=()=>setDirection(1);$('cw').onclick=()=>setDirection(-1);update();
+</script>
+</body></html>
